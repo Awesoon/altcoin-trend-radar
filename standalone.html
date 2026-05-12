@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>山寨币趋势雷达</title>
+    <style>
+      :root {
+        color: #e2e8f0;
+        background: #0b1120;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        min-height: 100vh;
+        background:
+          linear-gradient(180deg, rgba(15, 23, 42, 0.94), #0b1120),
+          radial-gradient(circle at 20% 0%, rgba(20, 184, 166, 0.18), transparent 30%),
+          radial-gradient(circle at 85% 8%, rgba(245, 158, 11, 0.14), transparent 28%);
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .page {
+        width: min(1180px, calc(100vw - 32px));
+        margin: 0 auto;
+        padding: 30px 0 48px;
+      }
+
+      .hero {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 34px 0 24px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: #5eead4;
+        font-size: 13px;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        margin-bottom: 12px;
+        font-size: clamp(36px, 7vw, 72px);
+        line-height: 0.96;
+      }
+
+      .hero p:last-child {
+        max-width: 720px;
+        margin-bottom: 0;
+        color: #cbd5e1;
+        font-size: 18px;
+        line-height: 1.6;
+      }
+
+      .notice {
+        max-width: 330px;
+        color: #fde68a;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin: 24px 0;
+      }
+
+      .stat,
+      .toolbar,
+      .table-shell,
+      .detail,
+      .panel {
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 8px;
+        background: rgba(15, 23, 42, 0.78);
+        backdrop-filter: blur(18px);
+      }
+
+      .stat {
+        min-height: 84px;
+        padding: 18px;
+      }
+
+      .stat span {
+        display: block;
+        color: #94a3b8;
+        font-size: 13px;
+      }
+
+      .stat strong {
+        display: block;
+        margin-top: 8px;
+        font-size: 30px;
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        margin-bottom: 16px;
+        padding: 12px;
+      }
+
+      .search {
+        display: flex;
+        align-items: center;
+        flex: 1;
+        min-height: 42px;
+        padding: 0 12px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 6px;
+      }
+
+      .search input {
+        width: 100%;
+        border: 0;
+        outline: 0;
+        color: #e2e8f0;
+        background: transparent;
+      }
+
+      .button {
+        min-height: 42px;
+        padding: 0 14px;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: 6px;
+        color: #e2e8f0;
+        background: rgba(30, 41, 59, 0.88);
+      }
+
+      .table-shell {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 15px 16px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+        text-align: left;
+        white-space: nowrap;
+      }
+
+      th {
+        color: #94a3b8;
+        font-size: 12px;
+        text-transform: uppercase;
+      }
+
+      tbody tr {
+        transition: background 160ms ease;
+      }
+
+      tbody tr:hover {
+        background: rgba(20, 184, 166, 0.08);
+      }
+
+      td small {
+        display: block;
+        margin-top: 4px;
+        color: #94a3b8;
+      }
+
+      .pill,
+      .risk {
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+        padding: 0 10px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .pill {
+        color: #bae6fd;
+        background: rgba(14, 165, 233, 0.14);
+      }
+
+      .risk {
+        color: #e2e8f0;
+        background: rgba(148, 163, 184, 0.16);
+      }
+
+      .risk.高 {
+        color: #fecaca;
+        background: rgba(239, 68, 68, 0.18);
+      }
+
+      .risk.中高 {
+        color: #fed7aa;
+        background: rgba(249, 115, 22, 0.16);
+      }
+
+      .risk.中 {
+        color: #fde68a;
+        background: rgba(234, 179, 8, 0.16);
+      }
+
+      .score strong {
+        font-size: 24px;
+      }
+
+      .score small {
+        color: #94a3b8;
+      }
+
+      .hot {
+        color: #fb7185;
+      }
+
+      .warm {
+        color: #fbbf24;
+      }
+
+      .cool {
+        color: #5eead4;
+      }
+
+      .up {
+        color: #22c55e;
+      }
+
+      .down {
+        color: #f87171;
+      }
+
+      .error {
+        display: none;
+        margin-bottom: 16px;
+        padding: 14px 16px;
+        border: 1px solid rgba(248, 113, 113, 0.35);
+        border-radius: 8px;
+        color: #fecaca;
+        background: rgba(127, 29, 29, 0.28);
+      }
+
+      .detail {
+        display: none;
+        margin-top: 18px;
+        padding: 22px;
+      }
+
+      .detail-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 0.55fr);
+        gap: 16px;
+        margin-top: 18px;
+      }
+
+      .panel {
+        padding: 18px;
+      }
+
+      .levels div,
+      .metric {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 0;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      }
+
+      .levels span,
+      .metric span {
+        color: #94a3b8;
+      }
+
+      .bar {
+        height: 8px;
+        overflow: hidden;
+        margin-top: 8px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.16);
+      }
+
+      .bar i {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #14b8a6, #f59e0b);
+      }
+
+      @media (max-width: 860px) {
+        .hero,
+        .toolbar {
+          align-items: start;
+          flex-direction: column;
+        }
+
+        .stats,
+        .detail-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .search,
+        .button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Altcoin Radar</p>
+          <h1>山寨币趋势雷达</h1>
+          <p>直接在浏览器里扫描 Binance K 线，筛选“趋势刚转强但还没大幅拉升”的观察对象。</p>
+        </div>
+        <div class="notice">仅用于结构观察与风险提示，不构成投资建议。公共接口可能受网络、地区或交易所限流影响。</div>
+      </section>
+
+      <section class="stats">
+        <div class="stat"><span>扫描币种</span><strong id="stat-count">0</strong></div>
+        <div class="stat"><span>潜力大于 75</span><strong id="stat-hot">0</strong></div>
+        <div class="stat"><span>放量突破</span><strong id="stat-breakout">0</strong></div>
+        <div class="stat"><span>高风险</span><strong id="stat-risk">0</strong></div>
+      </section>
+
+      <section class="toolbar">
+        <label class="search">
+          <input id="search" placeholder="搜索币种或阶段，比如 OP / 突破前夜" />
+        </label>
+        <button class="button" id="refresh" type="button">刷新榜单</button>
+      </section>
+
+      <div class="error" id="error"></div>
+
+      <section class="table-shell">
+        <table>
+          <thead>
+            <tr>
+              <th>币种</th>
+              <th>当前阶段</th>
+              <th>爆发潜力</th>
+              <th>风险</th>
+              <th>24H</th>
+              <th>关键原因</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr><td colspan="6">正在加载 Binance K 线...</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="detail" id="detail"></section>
+    </main>
+
+    <script>
+      const SYMBOLS = [
+        "BTCUSDT",
+        "ETHUSDT",
+        "DOGEUSDT",
+        "PEPEUSDT",
+        "OPUSDT",
+        "PEOPLEUSDT",
+        "SOLUSDT",
+        "WIFUSDT",
+        "ORDIUSDT",
+        "ARBUSDT",
+        "SUIUSDT",
+        "TONUSDT",
+        "AVAXUSDT",
+        "LINKUSDT",
+        "NEARUSDT",
+      ];
+      const API = "https://api.binance.com";
+      let radarItems = [];
+
+      const $ = (id) => document.getElementById(id);
+      const fmt = (value) => Number(value).toPrecision(8);
+
+      function ema(values, period) {
+        const out = Array(values.length).fill(null);
+        if (values.length < period) return out;
+        let prev = values.slice(0, period).reduce((a, b) => a + b, 0) / period;
+        out[period - 1] = prev;
+        const k = 2 / (period + 1);
+        for (let i = period; i < values.length; i++) {
+          prev = (values[i] - prev) * k + prev;
+          out[i] = prev;
+        }
+        return out;
+      }
+
+      function rsi(values, period = 14) {
+        const out = Array(values.length).fill(null);
+        if (values.length <= period) return out;
+        let gain = 0;
+        let loss = 0;
+        for (let i = 1; i <= period; i++) {
+          const change = values[i] - values[i - 1];
+          gain += Math.max(change, 0);
+          loss += Math.abs(Math.min(change, 0));
+        }
+        let avgGain = gain / period;
+        let avgLoss = loss / period;
+        const calc = () => (avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss));
+        out[period] = calc();
+        for (let i = period + 1; i < values.length; i++) {
+          const change = values[i] - values[i - 1];
+          avgGain = (avgGain * (period - 1) + Math.max(change, 0)) / period;
+          avgLoss = (avgLoss * (period - 1) + Math.abs(Math.min(change, 0))) / period;
+          out[i] = calc();
+        }
+        return out;
+      }
+
+      function macd(values) {
+        const fast = ema(values, 12);
+        const slow = ema(values, 26);
+        const line = values.map((_, i) => (fast[i] == null || slow[i] == null ? null : fast[i] - slow[i]));
+        const compact = line.filter((v) => v != null);
+        const sigCompact = ema(compact, 9);
+        const signal = Array(line.length - sigCompact.length).fill(null).concat(sigCompact);
+        const hist = line.map((v, i) => (v == null || signal[i] == null ? null : v - signal[i]));
+        return { line, signal, hist };
+      }
+
+      function sma(values, period) {
+        const out = [];
+        let sum = 0;
+        for (let i = 0; i < values.length; i++) {
+          sum += values[i];
+          if (i >= period) sum -= values[i - period];
+          out.push(i + 1 >= period ? sum / period : null);
+        }
+        return out;
+      }
+
+      function last(values, fallback = 0) {
+        for (let i = values.length - 1; i >= 0; i--) {
+          if (values[i] != null) return values[i];
+        }
+        return fallback;
+      }
+
+      function volumeRatio(volumes) {
+        const avg = last(sma(volumes, 20));
+        return avg ? volumes[volumes.length - 1] / avg : 0;
+      }
+
+      function higherLow(lows) {
+        if (lows.length < 30) return false;
+        return Math.min(...lows.slice(-15)) > Math.min(...lows.slice(-30, -15));
+      }
+
+      function score(symbol, daily, fourHour, ticker) {
+        const closes = daily.map((k) => k.close);
+        const highs = daily.map((k) => k.high);
+        const lows = daily.map((k) => k.low);
+        const volumes = daily.map((k) => k.volume);
+        const current = closes.at(-1);
+        const e20 = last(ema(closes, 20));
+        const e50 = last(ema(closes, 50));
+        const e200 = last(ema(closes, 200));
+        const r = last(rsi(closes));
+        const m = macd(closes);
+        const macdLine = last(m.line);
+        const macdSignal = last(m.signal);
+        const hist = m.hist.filter((v) => v != null);
+        const vr = volumeRatio(volumes);
+        const change24h = Number(ticker.priceChangePercent || 0);
+
+        let trend = 0;
+        trend += current > e20 ? 5 : 0;
+        trend += e20 > e50 ? 5 : 0;
+        trend += e50 > e200 ? 5 : 0;
+        trend += higherLow(lows) ? 5 : 0;
+        trend += current > Math.max(...highs.slice(-30, -1)) ? 5 : 0;
+
+        let volume = 0;
+        volume += vr >= 1.5 ? 8 : vr >= 1.15 ? 4 : 0;
+        volume += current > Math.max(...highs.slice(-30, -1)) && vr >= 1.3 ? 6 : 0;
+        volume += closes.at(-1) < closes.at(-2) && volumes.at(-1) < volumes.at(-2) ? 4 : 0;
+        volume += volumes.at(-1) > last(sma(volumes, 20)) && closes.at(-1) > closes.at(-2) ? 2 : 0;
+
+        let momentum = 0;
+        momentum += macdLine > macdSignal ? 5 : 0;
+        momentum += hist.length >= 3 && hist.at(-1) > hist.at(-2) && hist.at(-2) > hist.at(-3) ? 5 : 0;
+        momentum += r >= 50 && r <= 70 ? 5 : r >= 45 && r < 50 ? 2 : 0;
+
+        const range20 = (Math.max(...highs.slice(-20)) - Math.min(...lows.slice(-20))) / current;
+        let accumulation = 0;
+        accumulation += range20 < 0.18 ? 5 : 0;
+        accumulation += lows.at(-1) > Math.min(...lows.slice(-45, -1)) ? 5 : 0;
+        accumulation += current <= Math.max(...highs.slice(-60)) * 0.9 && vr >= 1.1 ? 2 : 0;
+
+        const heat = change24h > 5 ? 8 : change24h > 0 ? 5 : 2;
+        let riskPenalty = 0;
+        riskPenalty += change24h > 25 ? 5 : 0;
+        riskPenalty += r > 80 ? 5 : 0;
+        riskPenalty += e20 && current / e20 > 1.22 ? 5 : 0;
+        riskPenalty += vr > 3 && Math.abs(change24h) < 3 ? 5 : 0;
+        riskPenalty += current > Math.max(...highs.slice(-90, -1)) * 0.96 ? 3 : 0;
+
+        const potential = Math.max(0, Math.min(100, trend + volume + momentum + accumulation + heat - riskPenalty));
+        const support = Math.min(...lows.slice(-40));
+        const resistance = Math.max(...highs.slice(-40));
+        const risk = change24h > 25 || r > 80 || potential < 45 ? "高" : change24h > 12 || r > 72 || potential < 65 ? "中高" : potential >= 78 ? "中" : "中低";
+        const stage =
+          r > 82 || change24h > 30
+            ? "加速过热"
+            : potential >= 82 && vr >= 1.6
+              ? "放量突破"
+              : potential >= 76 && trend >= 18
+                ? "主升浪初期"
+                : potential >= 68
+                  ? "突破前夜"
+                  : vr >= 1.15
+                    ? "底部吸筹"
+                    : "洗盘震荡";
+        const reasons = [];
+        if (current > e20) reasons.push("日线站上 EMA20");
+        if (vr >= 1.5) reasons.push(`成交量约为20日均量 ${vr.toFixed(1)} 倍`);
+        if (macdLine > macdSignal) reasons.push("MACD 偏多");
+        if (r >= 50 && r <= 70) reasons.push("RSI 健康");
+        if (riskPenalty) reasons.push("存在过热或压力位风险");
+        if (!reasons.length) reasons.push("等待更清晰信号");
+        return {
+          symbol,
+          price: Number(ticker.lastPrice || current),
+          change24h,
+          stage,
+          trend,
+          volume,
+          momentum,
+          accumulation,
+          heat,
+          riskPenalty,
+          potential,
+          risk,
+          support,
+          resistance,
+          invalidPrice: support * 0.98,
+          rsi: r,
+          volumeRatio: vr,
+          ema20: e20,
+          ema50: e50,
+          ema200: e200,
+          reasons,
+          summary: `${symbol} 当前处于「${stage}」，爆发潜力 ${potential}/100，风险等级为${risk}。若放量突破 ${fmt(resistance)} 并回踩不破 EMA20，结构可能继续转强；若跌破 ${fmt(support * 0.98)}，当前结构需要重新评估。`,
+        };
+      }
+
+      async function getJson(url) {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+        return res.json();
+      }
+
+      async function getKlines(symbol, interval, limit = 240) {
+        const rows = await getJson(`${API}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`);
+        return rows.map((r) => ({
+          time: r[0],
+          open: Number(r[1]),
+          high: Number(r[2]),
+          low: Number(r[3]),
+          close: Number(r[4]),
+          volume: Number(r[5]),
+        }));
+      }
+
+      async function load() {
+        $("error").style.display = "none";
+        $("tbody").innerHTML = '<tr><td colspan="6">正在加载 Binance K 线...</td></tr>';
+        $("refresh").disabled = true;
+        try {
+          const tickers = await getJson(`${API}/api/v3/ticker/24hr`);
+          const tickerMap = Object.fromEntries(tickers.filter((t) => SYMBOLS.includes(t.symbol)).map((t) => [t.symbol, t]));
+          const items = await Promise.all(
+            SYMBOLS.map(async (symbol) => {
+              const [daily, fourHour] = await Promise.all([getKlines(symbol, "1d"), getKlines(symbol, "4h")]);
+              return score(symbol, daily, fourHour, tickerMap[symbol] || {});
+            }),
+          );
+          radarItems = items.sort((a, b) => b.potential - a.potential);
+          render();
+        } catch (error) {
+          $("error").style.display = "block";
+          $("error").textContent = `加载失败：${error.message}。如果你是直接打开文件，请确认网络可访问 Binance 公共 API。`;
+          $("tbody").innerHTML = '<tr><td colspan="6">暂无数据</td></tr>';
+        } finally {
+          $("refresh").disabled = false;
+        }
+      }
+
+      function scoreClass(score) {
+        return score >= 80 ? "hot" : score >= 68 ? "warm" : "cool";
+      }
+
+      function render() {
+        const q = $("search").value.trim().toUpperCase();
+        const items = radarItems.filter((item) => !q || item.symbol.includes(q) || item.stage.includes($("search").value.trim()));
+        $("stat-count").textContent = radarItems.length;
+        $("stat-hot").textContent = radarItems.filter((i) => i.potential >= 75).length;
+        $("stat-breakout").textContent = radarItems.filter((i) => i.stage === "放量突破").length;
+        $("stat-risk").textContent = radarItems.filter((i) => i.risk === "高").length;
+        $("tbody").innerHTML = items
+          .map(
+            (item) => `
+              <tr data-symbol="${item.symbol}">
+                <td><strong>${item.symbol.replace("USDT", "")}</strong><small>${fmt(item.price)}</small></td>
+                <td><span class="pill">${item.stage}</span></td>
+                <td class="score ${scoreClass(item.potential)}"><strong>${item.potential}</strong><small>/100</small></td>
+                <td><span class="risk ${item.risk}">${item.risk}</span></td>
+                <td class="${item.change24h >= 0 ? "up" : "down"}">${item.change24h.toFixed(2)}%</td>
+                <td>${item.reasons.slice(0, 2).join(" / ")}</td>
+              </tr>
+            `,
+          )
+          .join("");
+        document.querySelectorAll("tr[data-symbol]").forEach((row) => {
+          row.addEventListener("click", () => showDetail(row.dataset.symbol));
+        });
+      }
+
+      function metric(label, value, max) {
+        const width = Math.max(0, Math.min(100, (value / max) * 100));
+        return `<div><div class="metric"><span>${label}</span><strong>${value}</strong></div><div class="bar"><i style="width:${width}%"></i></div></div>`;
+      }
+
+      function showDetail(symbol) {
+        const item = radarItems.find((row) => row.symbol === symbol);
+        if (!item) return;
+        $("detail").style.display = "block";
+        $("detail").innerHTML = `
+          <p class="eyebrow">${item.stage}</p>
+          <h2>${item.symbol.replace("USDT", "")} 当前判断</h2>
+          <p>${item.summary}</p>
+          <div class="detail-grid">
+            <div class="panel">
+              <h2>评分拆解</h2>
+              ${metric("趋势结构", item.trend, 25)}
+              ${metric("成交量", item.volume, 20)}
+              ${metric("动量指标", item.momentum, 15)}
+              ${metric("吸筹结构", item.accumulation, 15)}
+              ${metric("市场热度", item.heat, 15)}
+              ${metric("风险扣分", item.riskPenalty, 20)}
+            </div>
+            <div class="panel levels">
+              <h2>观察条件</h2>
+              <div><span>关键压力</span><strong>${fmt(item.resistance)}</strong></div>
+              <div><span>关键支撑</span><strong>${fmt(item.support)}</strong></div>
+              <div><span>结构失效</span><strong>${fmt(item.invalidPrice)}</strong></div>
+              <div><span>RSI</span><strong>${item.rsi.toFixed(1)}</strong></div>
+              <div><span>量能倍率</span><strong>${item.volumeRatio.toFixed(2)}x</strong></div>
+            </div>
+          </div>
+        `;
+        $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      $("refresh").addEventListener("click", load);
+      $("search").addEventListener("input", render);
+      load();
+    </script>
+  </body>
+</html>

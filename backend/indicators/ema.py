@@ -1,0 +1,24 @@
+from __future__ import annotations
+
+
+def ema(values: list[float], period: int) -> list[float | None]:
+    if period <= 0:
+        raise ValueError("period must be positive")
+    if not values:
+        return []
+
+    result: list[float | None] = [None] * len(values)
+    if len(values) < period:
+        return result
+
+    seed = sum(values[:period]) / period
+    result[period - 1] = seed
+    multiplier = 2 / (period + 1)
+    previous = seed
+
+    for index in range(period, len(values)):
+        current = (values[index] - previous) * multiplier + previous
+        result[index] = current
+        previous = current
+
+    return result
